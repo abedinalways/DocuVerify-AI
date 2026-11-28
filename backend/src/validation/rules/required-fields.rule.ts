@@ -1,4 +1,4 @@
-import { ValidationSeverity } from '@prisma/client';
+import { DocumentType, ValidationSeverity } from '@prisma/client';
 import {
   VALIDATION_RULE_CODES,
   ValidationIssueDraft,
@@ -17,7 +17,12 @@ const REQUIRED_ERROR_FIELDS: ReadonlyArray<{
 
 export class RequiredFieldsRule implements ValidationRule {
   evaluate(context: ValidationRuleContext): ValidationIssueDraft[] {
+    const isSpreadsheet = context.document.documentType === DocumentType.SPREADSHEET;
+
     if (context.invoices.length === 0) {
+      if (isSpreadsheet) {
+        return [];
+      }
       return [
         {
           ruleCode: VALIDATION_RULE_CODES.NO_INVOICES_EXTRACTED,
@@ -41,7 +46,7 @@ export class RequiredFieldsRule implements ValidationRule {
         }
       }
 
-      if (!invoice.invoiceDate && !invoice.rawInvoiceDate) {
+      if (!isSpreadsheet && !invoice.invoiceDate && !invoice.rawInvoiceDate) {
         issues.push({
           extractedInvoiceId: invoice.id,
           ruleCode: VALIDATION_RULE_CODES.MISSING_REQUIRED_FIELD,
@@ -51,7 +56,7 @@ export class RequiredFieldsRule implements ValidationRule {
         });
       }
 
-      if (!invoice.currency) {
+      if (!isSpreadsheet && !invoice.currency) {
         issues.push({
           extractedInvoiceId: invoice.id,
           ruleCode: VALIDATION_RULE_CODES.MISSING_REQUIRED_FIELD,
@@ -61,7 +66,9 @@ export class RequiredFieldsRule implements ValidationRule {
         });
       }
 
-      issues.push(...this.collectLowConfidenceIssues(invoice.id, invoice.confidenceMap));
+      if (!isSpreadsheet) {
+        issues.push(...this.collectLowConfidenceIssues(invoice.id, invoice.confidenceMap));
+      }
     }
 
     return issues;

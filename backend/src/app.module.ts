@@ -2,6 +2,7 @@ import { BullModule } from '@nestjs/bullmq';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AppConfig, loadAppConfig } from './config/app.config';
+import { CrossVerifyModule } from './cross-verify/cross-verify.module';
 import { DatabaseModule } from './database/database.module';
 import { DocProcessorModule } from './doc-processor/doc-processor.module';
 import { DocumentsModule } from './documents/documents.module';
@@ -34,6 +35,7 @@ import { ValidationModule } from './validation/validation.module';
     DocProcessorModule,
     DocumentsModule,
     ValidationModule,
+    CrossVerifyModule,
     QueueWorkerModule,
     HealthModule,
   ],
