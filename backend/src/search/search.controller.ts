@@ -10,4 +10,9 @@ export class SearchController {
   searchDocuments(@Query() dto: SearchDocumentsDto) {
     return this.searchService.searchDocuments(dto);
   }
+
+  @Get('stats')
+  getOverviewStats() {
+    return this.searchService.getOverviewStats();
+  }
 }
