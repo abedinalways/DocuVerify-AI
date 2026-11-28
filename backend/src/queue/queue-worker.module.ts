@@ -5,6 +5,8 @@ import { AiPostProcessor } from '../ai/ai-post-processor';
 import { DocProcessorModule } from '../doc-processor/doc-processor.module';
 import { DocumentsModule } from '../documents/documents.module';
 import { StorageModule } from '../storage/storage.module';
+import { ValidationModule } from '../validation/validation.module';
+import { ValidationPostProcessor } from '../validation/validation-post-processor';
 import { DOCUMENT_POST_PROCESSORS } from './document-pipeline.types';
 import { DocumentProcessingProcessor } from './document-processing.processor';
 import { DOCUMENT_PROCESSING_QUEUE } from './queue.constants';
@@ -18,13 +20,17 @@ import { DOCUMENT_PROCESSING_QUEUE } from './queue.constants';
     StorageModule,
     DocProcessorModule,
     AiModule,
+    ValidationModule,
   ],
   providers: [
     DocumentProcessingProcessor,
     {
       provide: DOCUMENT_POST_PROCESSORS,
-      inject: [AiPostProcessor],
-      useFactory: (aiPostProcessor: AiPostProcessor) => [aiPostProcessor],
+      inject: [AiPostProcessor, ValidationPostProcessor],
+      useFactory: (
+        aiPostProcessor: AiPostProcessor,
+        validationPostProcessor: ValidationPostProcessor,
+      ) => [aiPostProcessor, validationPostProcessor],
     },
   ],
 })
