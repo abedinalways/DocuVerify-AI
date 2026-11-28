@@ -49,6 +49,9 @@
     "typescript": "^5.7.3"
   },
   "jest": {
+    "setupFiles": [
+      "reflect-metadata"
+    ],
     "moduleFileExtensions": [
       "js",
       "json",

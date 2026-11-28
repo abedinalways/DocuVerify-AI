@@ -8,6 +8,7 @@ import { DocProcessorModule } from './doc-processor/doc-processor.module';
 import { DocumentsModule } from './documents/documents.module';
 import { HealthModule } from './health/health.module';
 import { QueueWorkerModule } from './queue/queue-worker.module';
+import { SearchModule } from './search/search.module';
 import { StorageModule } from './storage/storage.module';
 import { ValidationModule } from './validation/validation.module';
 
@@ -36,6 +37,7 @@ import { ValidationModule } from './validation/validation.module';
     DocumentsModule,
     ValidationModule,
     CrossVerifyModule,
+    SearchModule,
     QueueWorkerModule,
     HealthModule,
   ],
