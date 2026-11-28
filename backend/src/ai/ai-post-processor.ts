@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { DocumentStatus } from '@prisma/client';
+import { DocumentStatus, ExtractionMethod } from '@prisma/client';
 import { DocumentPostProcessor, ParsedDocumentSummary } from '../queue/document-pipeline.types';
 import { AiExtractionService } from './ai-extraction.service';
 
@@ -15,7 +15,10 @@ export class AiPostProcessor implements DocumentPostProcessor {
       pages: parsed.pages,
     });
 
-    if (outcome.hasUncertainExtraction) {
+    if (
+      parsed.extractionMethod !== ExtractionMethod.SPREADSHEET_PARSER &&
+      outcome.hasUncertainExtraction
+    ) {
       return DocumentStatus.NEEDS_REVIEW;
     }
   }
