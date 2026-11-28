@@ -8,6 +8,7 @@ import { DocumentsModule } from './documents/documents.module';
 import { HealthModule } from './health/health.module';
 import { QueueWorkerModule } from './queue/queue-worker.module';
 import { StorageModule } from './storage/storage.module';
+import { ValidationModule } from './validation/validation.module';
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { StorageModule } from './storage/storage.module';
     StorageModule,
     DocProcessorModule,
     DocumentsModule,
+    ValidationModule,
     QueueWorkerModule,
     HealthModule,
   ],
