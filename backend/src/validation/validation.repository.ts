@@ -57,6 +57,15 @@ export class ValidationRepository {
       : null;
 
     const duplicateInvoicesById = new Map<string, DuplicateInvoiceReference[]>();
+    if (document.documentType === 'SPREADSHEET') {
+      return {
+        document,
+        invoices: document.extractedInvoices,
+        duplicateFile,
+        duplicateInvoicesById,
+      };
+    }
+
     for (const invoice of document.extractedInvoices) {
       if (!invoice.invoiceNumber) {
         continue;
@@ -65,6 +74,9 @@ export class ValidationRepository {
       const matches = await this.prisma.extractedInvoice.findMany({
         where: {
           documentId: { not: document.id },
+          document: {
+            documentType: { not: 'SPREADSHEET' },
+          },
           invoiceNumber: {
             equals: invoice.invoiceNumber,
             mode: 'insensitive',
