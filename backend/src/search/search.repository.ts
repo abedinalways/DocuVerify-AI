@@ -17,6 +17,21 @@ export interface RawKeywordRow {
   keyword_score: number;
 }
 
+export interface RawSemanticRow {
+  document_id: string;
+  original_filename: string;
+  document_type: string;
+  status: string;
+  ocr_confidence: number | null;
+  page_count: number | null;
+  created_at: Date;
+  processed_at: Date | null;
+  raw_text: string | null;
+  semantic_score: number;
+}
+
+const MIN_SEMANTIC_SIMILARITY = 0.25;
+
 @Injectable()
 export class SearchRepository {
   constructor(private readonly prisma: PrismaService) {}
@@ -83,6 +98,109 @@ export class SearchRepository {
     const total = Number(countRows[0]?.total ?? 0n);
     const items = await this.hydrateSearchItems(rows, queryText);
     return { items, total };
+  }
+
+  async searchSemantic(
+    dto: SearchDocumentsDto,
+    queryEmbedding: number[],
+    limitOverride?: number,
+    offsetOverride?: number,
+  ): Promise<{ items: SearchResultItem[]; total: number }> {
+    if (queryEmbedding.length === 0 || !queryEmbedding.every((val) => Number.isFinite(val))) {
+      return { items: [], total: 0 };
+    }
+
+    const vectorLiteral = `[${queryEmbedding.join(',')}]`;
+    const whereSql = this.buildFilterWhereClause(dto, '');
+    const take = limitOverride ?? dto.limit;
+    const skip = offsetOverride ?? (dto.page - 1) * dto.limit;
+
+    const [rows, countRows] = await Promise.all([
+      this.prisma.$queryRaw<RawSemanticRow[]>`
+        SELECT
+          d.id AS document_id,
+          d.original_filename,
+          d.document_type::text AS document_type,
+          d.status::text AS status,
+          d.ocr_confidence,
+          d.page_count,
+          d.created_at,
+          d.processed_at,
+          dc.raw_text,
+          (1 - (dc.embedding <=> ${vectorLiteral}::vector))::float8 AS semantic_score
+        FROM documents d
+        INNER JOIN document_contents dc ON dc.document_id = d.id
+        WHERE dc.embedding IS NOT NULL
+          AND (1 - (dc.embedding <=> ${vectorLiteral}::vector)) >= ${MIN_SEMANTIC_SIMILARITY}
+          AND ${whereSql}
+        ORDER BY dc.embedding <=> ${vectorLiteral}::vector ASC
+        LIMIT ${take}
+        OFFSET ${skip}
+      `,
+      this.prisma.$queryRaw<Array<{ total: bigint }>>`
+        SELECT COUNT(*)::bigint AS total
+        FROM documents d
+        INNER JOIN document_contents dc ON dc.document_id = d.id
+        WHERE dc.embedding IS NOT NULL
+          AND (1 - (dc.embedding <=> ${vectorLiteral}::vector)) >= ${MIN_SEMANTIC_SIMILARITY}
+          AND ${whereSql}
+      `,
+    ]);
+
+    const total = Number(countRows[0]?.total ?? 0n);
+    const items = await this.hydrateSearchItems(rows, dto.q?.trim() ?? '');
+    return { items, total };
+  }
+
+  async getOverviewStats() {
+    const [
+      statusGroups,
+      typeGroups,
+      invoiceCount,
+      openIssuesCount,
+      crossVerifyCount,
+      avgTiming,
+    ] = await Promise.all([
+      this.prisma.document.groupBy({
+        by: ['status'],
+        _count: { id: true },
+      }),
+      this.prisma.document.groupBy({
+        by: ['documentType'],
+        _count: { id: true },
+      }),
+      this.prisma.extractedInvoice.count(),
+      this.prisma.validationIssue.count({ where: { status: 'OPEN' } }),
+      this.prisma.crossVerification.count(),
+      this.prisma.document.aggregate({
+        _avg: { processingTimeMs: true },
+        where: { processingTimeMs: { not: null } },
+      }),
+    ]);
+
+    const byStatus: Record<string, number> = {};
+    let totalDocuments = 0;
+    for (const row of statusGroups) {
+      byStatus[row.status] = row._count.id;
+      totalDocuments += row._count.id;
+    }
+
+    const byType: Record<string, number> = {};
+    for (const row of typeGroups) {
+      byType[row.documentType] = row._count.id;
+    }
+
+    return {
+      totalDocuments,
+      byStatus,
+      byType,
+      totalExtractedInvoices: invoiceCount,
+      openValidationIssues: openIssuesCount,
+      crossVerificationsCount: crossVerifyCount,
+      avgProcessingTimeMs: avgTiming._avg.processingTimeMs
+        ? Math.round(avgTiming._avg.processingTimeMs)
+        : null,
+    };
   }
 
   protected buildFilterWhereClause(dto: SearchDocumentsDto, queryText: string): Prisma.Sql {
