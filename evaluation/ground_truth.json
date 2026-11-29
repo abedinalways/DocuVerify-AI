@@ -1,0 +1,171 @@
+{
+  "documents": [
+    {
+      "filename": "01_digital_invoice_clean.pdf",
+      "expectedOutcome": "COMPLETED",
+      "expectedFields": {
+        "invoiceNumber": "CG-2026-101",
+        "invoiceDate": "2026-11-20",
+        "supplierName": "CareGuide Medical Supplies",
+        "customerName": "Cottage Home Care",
+        "currency": "USD",
+        "subtotal": 150.0,
+        "tax": 15.0,
+        "total": 165.0
+      },
+      "expectedIssueRules": []
+    },
+    {
+      "filename": "02_digital_invoice_math_error.pdf",
+      "expectedOutcome": "NEEDS_REVIEW",
+      "expectedFields": {
+        "invoiceNumber": "CG-2026-102",
+        "invoiceDate": "2026-11-21",
+        "supplierName": "Bengal Pharma Corp",
+        "customerName": "Cottage Home Care",
+        "currency": "USD",
+        "subtotal": 100.0,
+        "tax": 10.0,
+        "total": 145.0
+      },
+      "expectedIssueRules": [
+        "TOTAL_MATH_MISMATCH"
+      ]
+    },
+    {
+      "filename": "03_digital_invoice_missing_fields.pdf",
+      "expectedOutcome": "NEEDS_REVIEW",
+      "expectedFields": {
+        "invoiceNumber": null,
+        "invoiceDate": null,
+        "supplierName": "GreenMed Distributors",
+        "currency": "USD",
+        "total": 50.0
+      },
+      "expectedIssueRules": [
+        "MISSING_REQUIRED_FIELD"
+      ]
+    },
+    {
+      "filename": "04_scanned_invoice_clean.png",
+      "expectedOutcome": "COMPLETED",
+      "expectedFields": {
+        "invoiceNumber": "CG-2026-104",
+        "invoiceDate": "2026-11-23",
+        "supplierName": "Apex Diagnostics Ltd",
+        "customerName": "Cottage Care Clinic",
+        "currency": "USD",
+        "subtotal": 200.0,
+        "tax": 20.0,
+        "total": 220.0
+      },
+      "expectedIssueRules": []
+    },
+    {
+      "filename": "05_scanned_invoice_tilted.jpg",
+      "expectedOutcome": "COMPLETED",
+      "expectedFields": {
+        "invoiceNumber": "CG-2026-105",
+        "invoiceDate": "2026-11-24",
+        "supplierName": "Metro Health Systems",
+        "customerName": "Care Guide BD",
+        "currency": "USD",
+        "subtotal": 240.0,
+        "tax": 0.0,
+        "total": 240.0
+      },
+      "expectedIssueRules": []
+    },
+    {
+      "filename": "06_multiframe_tiff_invoice.tiff",
+      "expectedOutcome": "COMPLETED",
+      "expectedFields": {
+        "invoiceNumber": "CG-2026-106",
+        "invoiceDate": "2026-11-25",
+        "supplierName": "Dhaka MedTech",
+        "customerName": "Cottage Home Care",
+        "currency": "USD",
+        "subtotal": 300.0,
+        "tax": 30.0,
+        "total": 330.0
+      },
+      "expectedIssueRules": []
+    },
+    {
+      "filename": "07_hybrid_multipage_50p.pdf",
+      "expectedOutcome": "COMPLETED",
+      "expectedFields": {
+        "invoiceNumber": "CG-2026-107",
+        "invoiceDate": "2026-11-22",
+        "supplierName": "CareGuide Logistics Ltd",
+        "customerName": "Cottage Care Central",
+        "currency": "USD",
+        "subtotal": 350.0,
+        "tax": 35.0,
+        "total": 385.0
+      },
+      "expectedIssueRules": []
+    },
+    {
+      "filename": "08_duplicate_or_cross_pdf.pdf",
+      "expectedOutcome": "NEEDS_REVIEW",
+      "expectedFields": {
+        "invoiceNumber": "CG-2026-101",
+        "invoiceDate": "2026-11-20",
+        "supplierName": "CareGuide Medical Supplies",
+        "customerName": "Cottage Home Care",
+        "currency": "USD",
+        "subtotal": 150.0,
+        "tax": 15.0,
+        "total": 165.0
+      },
+      "expectedIssueRules": [
+        "DUPLICATE_INVOICE_NUMBER"
+      ]
+    },
+    {
+      "filename": "09_ledger_invoices.xlsx",
+      "expectedOutcome": "COMPLETED",
+      "expectedFields": null,
+      "expectedIssueRules": []
+    },
+    {
+      "filename": "10_ledger_summary.csv",
+      "expectedOutcome": "COMPLETED",
+      "expectedFields": null,
+      "expectedIssueRules": []
+    },
+    {
+      "filename": "11_corrupted_header.pdf",
+      "expectedOutcome": "FAILED",
+      "expectedFields": null,
+      "expectedIssueRules": []
+    },
+    {
+      "filename": "12_corrupted_fake.csv",
+      "expectedOutcome": "FAILED",
+      "expectedFields": null,
+      "expectedIssueRules": []
+    }
+  ],
+  "crossVerifications": [
+    {
+      "source": "01_digital_invoice_clean.pdf",
+      "target": "08_duplicate_or_cross_pdf.pdf",
+      "expectedType": "PDF_TO_PDF",
+      "expectedStatus": "MATCHED"
+    },
+    {
+      "source": "01_digital_invoice_clean.pdf",
+      "target": "09_ledger_invoices.xlsx",
+      "expectedType": "PDF_TO_EXCEL",
+      "expectedStatus": "PARTIAL_MATCH"
+    },
+    {
+      "source": "05_scanned_invoice_tilted.jpg",
+      "target": "10_ledger_summary.csv",
+      "expectedType": "PDF_TO_EXCEL",
+      "expectedStatus": "MATCHED"
+    }
+  ]
+}

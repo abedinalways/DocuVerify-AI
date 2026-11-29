@@ -7,9 +7,11 @@
 node_modules/
 dist/
 .next/
+.next-build/
 out/
 coverage/
 *.log
+*.tsbuildinfo
 
 # Python
 __pycache__/
