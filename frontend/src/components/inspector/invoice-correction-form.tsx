@@ -3,13 +3,14 @@
 import { extractErrorMessage } from '@/lib/api-client';
 import { correctInvoice } from '@/lib/validation-api';
 import { ExtractedInvoice, LineItem } from '@/types/document';
-import { CheckCircle2, Loader2, Plus, Save, Trash2 } from 'lucide-react';
+import { CheckCircle2, Download, Loader2, Plus, Save, Trash2 } from 'lucide-react';
 import { FormEvent, useEffect, useRef, useState } from 'react';
 
 interface InvoiceCorrectionFormProps {
   documentId: string;
   invoices: ExtractedInvoice[];
   onSaved: () => void;
+  onDownloadCsv?: () => void;
 }
 
 function toNumberOrNull(raw: string): number | null {
@@ -30,6 +31,7 @@ export function InvoiceCorrectionForm({
   documentId,
   invoices,
   onSaved,
+  onDownloadCsv,
 }: InvoiceCorrectionFormProps) {
   const [selectedIdx, setSelectedIdx] = useState(0);
   const activeInvoice = invoices[selectedIdx] ?? invoices[0];
@@ -399,7 +401,18 @@ export function InvoiceCorrectionForm({
         </div>
 
         <div className="border-t border-slate-100 pt-4">
-          <div className="flex justify-end">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={onDownloadCsv}
+              disabled={isSaving || !onDownloadCsv}
+              title="Download verified invoice data as CSV"
+              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50"
+            >
+              <Download className="h-4 w-4 text-teal-700" />
+              Download CSV
+            </button>
+
             <button
               type="submit"
               disabled={isSaving}
