@@ -228,11 +228,21 @@ export class ManualCorrectionService {
         ? { ...(rawMap as Record<string, unknown>) }
         : {};
 
-    if (Array.isArray(mapObj.uncertainFields) && correctedFields.length > 0) {
-      const correctedSet = new Set(correctedFields);
+    if (correctedFields.length === 0) {
+      return mapObj as Prisma.InputJsonValue;
+    }
+
+    const correctedSet = new Set(correctedFields);
+    if (Array.isArray(mapObj.uncertainFields)) {
       mapObj.uncertainFields = mapObj.uncertainFields.filter(
         (field) => typeof field === 'string' && !correctedSet.has(field),
       );
+    }
+
+    for (const field of correctedSet) {
+      if (typeof mapObj[field] === 'number') {
+        mapObj[field] = 1;
+      }
     }
 
     return mapObj as Prisma.InputJsonValue;
