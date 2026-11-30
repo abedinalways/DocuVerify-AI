@@ -97,8 +97,12 @@ export function DocumentInspectorClient({
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-5">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+        <div className="space-y-6 lg:col-span-5">
+          <ValidationPanel
+            issues={doc.validationIssues}
+            onUpdated={() => void reloadAll()}
+          />
           <SourceContentViewer
             content={content}
             logs={doc.processingLogs}
@@ -106,11 +110,7 @@ export function DocumentInspectorClient({
           />
         </div>
 
-        <div className="space-y-6 lg:col-span-7">
-          <ValidationPanel
-            issues={doc.validationIssues}
-            onUpdated={() => void reloadAll()}
-          />
+        <div className="lg:col-span-7">
           <InvoiceCorrectionForm
             documentId={doc.id}
             invoices={doc.extractedInvoices}
