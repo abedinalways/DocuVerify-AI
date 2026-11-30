@@ -126,7 +126,7 @@ export function SearchWorkspace({
             <button
               type="submit"
               disabled={isSearching}
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-teal-700 px-5 py-2.5 text-sm font-medium text-white shadow-xs hover:bg-teal-800 disabled:opacity-60"
+              className="inline-flex min-w-[124px] items-center justify-center gap-2 rounded-lg bg-teal-700 px-5 py-2.5 text-sm font-medium text-white shadow-xs transition-colors hover:bg-teal-800 disabled:opacity-60"
             >
               {isSearching ? (
                 <>

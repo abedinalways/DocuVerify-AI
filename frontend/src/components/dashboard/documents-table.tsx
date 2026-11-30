@@ -1,6 +1,7 @@
 'use client';
 
 import { StatusBadge } from '@/components/ui/status-badge';
+import { buildDocumentsSummaryCsv, triggerCsvDownload } from '@/lib/csv-export';
 import { reprocessDocument } from '@/lib/documents-api';
 import {
   formatBytes,
@@ -9,7 +10,7 @@ import {
   formatPercent,
 } from '@/lib/formatters';
 import { DocumentStatus, DocumentSummary } from '@/types/document';
-import { ArrowRight, RefreshCw } from 'lucide-react';
+import { ArrowRight, Download, RefreshCw } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 
@@ -64,13 +65,13 @@ export function DocumentsTable({
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           {STATUS_TABS.map((tab) => (
             <button
               key={tab.value}
               type="button"
               onClick={() => onStatusChange(tab.value)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+              className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                 activeStatus === tab.value
                   ? 'bg-teal-700 text-white'
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -79,6 +80,26 @@ export function DocumentsTable({
               {tab.label}
             </button>
           ))}
+
+          <button
+            type="button"
+            disabled={documents.length === 0}
+            onClick={() =>
+              triggerCsvDownload(
+                'docuverify-documents-summary.csv',
+                buildDocumentsSummaryCsv(documents),
+              )
+            }
+            title={
+              documents.length > 0
+                ? 'Download visible documents summary as CSV'
+                : 'No documents in current view to export'
+            }
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50"
+          >
+            <Download className="h-3.5 w-3.5 text-teal-700" />
+            Export CSV
+          </button>
         </div>
       </div>
 

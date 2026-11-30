@@ -81,7 +81,7 @@ export function UploadDropzone({ onUploadComplete }: UploadDropzoneProps) {
             type="button"
             onClick={handleUpload}
             disabled={isUploading}
-            className="mt-3 inline-flex items-center justify-center gap-2 rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white shadow-xs transition hover:bg-teal-800 disabled:opacity-60 sm:mt-0"
+            className="mt-3 inline-flex min-w-[168px] items-center justify-center gap-2 rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white shadow-xs transition-colors hover:bg-teal-800 disabled:opacity-60 sm:mt-0"
           >
             {isUploading ? (
               <>
@@ -99,17 +99,41 @@ export function UploadDropzone({ onUploadComplete }: UploadDropzoneProps) {
       </div>
 
       <div
+        role="button"
+        tabIndex={isUploading ? -1 : 0}
+        aria-disabled={isUploading}
         onDragOver={(e) => {
+          if (isUploading) {
+            return;
+          }
           e.preventDefault();
           setIsDragging(true);
         }}
         onDragLeave={() => setIsDragging(false)}
-        onDrop={handleDrop}
-        onClick={() => inputRef.current?.click()}
-        className={`mt-4 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-8 text-center transition ${
-          isDragging
-            ? 'border-teal-600 bg-teal-50/70'
-            : 'border-slate-300 bg-slate-50/60 hover:border-teal-500 hover:bg-teal-50/30'
+        onDrop={(e) => {
+          if (isUploading) {
+            e.preventDefault();
+            return;
+          }
+          handleDrop(e);
+        }}
+        onClick={() => {
+          if (!isUploading) {
+            inputRef.current?.click();
+          }
+        }}
+        onKeyDown={(e) => {
+          if (!isUploading && (e.key === 'Enter' || e.key === ' ')) {
+            e.preventDefault();
+            inputRef.current?.click();
+          }
+        }}
+        className={`mt-4 flex flex-col items-center justify-center rounded-xl border-2 border-dashed px-6 py-8 text-center transition ${
+          isUploading
+            ? 'border-slate-200 bg-slate-100/70 opacity-60'
+            : isDragging
+              ? 'border-teal-600 bg-teal-50/70'
+              : 'border-slate-300 bg-slate-50/60 hover:border-teal-500 hover:bg-teal-50/30'
         }`}
       >
         <UploadCloud className="h-8 w-8 text-teal-700" />
@@ -144,11 +168,12 @@ export function UploadDropzone({ onUploadComplete }: UploadDropzoneProps) {
               </div>
               <button
                 type="button"
+                aria-label={`Remove ${file.name}`}
                 onClick={(e) => {
                   e.stopPropagation();
                   removeFileAt(idx);
                 }}
-                className="rounded p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-700"
+                className="rounded p-1 text-slate-400 transition-colors hover:bg-slate-200 hover:text-slate-700"
               >
                 <X className="h-4 w-4" />
               </button>
