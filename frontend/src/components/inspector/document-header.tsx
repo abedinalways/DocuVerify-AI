@@ -8,12 +8,14 @@ import {
   formatPercent,
 } from '@/lib/formatters';
 import { DocumentDetail } from '@/types/document';
-import { ArrowLeft, RefreshCw, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Download, RefreshCw, ShieldCheck } from 'lucide-react';
 import Link from 'next/link';
 
 interface DocumentHeaderProps {
   document: DocumentDetail;
   isBusy: boolean;
+  canDownloadCsv: boolean;
+  onDownloadCsv: () => void;
   onRevalidate: () => void;
   onReprocess: () => void;
 }
@@ -21,6 +23,8 @@ interface DocumentHeaderProps {
 export function DocumentHeader({
   document,
   isBusy,
+  canDownloadCsv,
+  onDownloadCsv,
   onRevalidate,
   onReprocess,
 }: DocumentHeaderProps) {
@@ -65,9 +69,24 @@ export function DocumentHeader({
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
+            onClick={onDownloadCsv}
+            disabled={isBusy || !canDownloadCsv}
+            title={
+              canDownloadCsv
+                ? 'Download extracted data as CSV'
+                : 'Available once extraction produces invoice or spreadsheet data'
+            }
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50"
+          >
+            <Download className="h-4 w-4 text-teal-700" />
+            Download CSV
+          </button>
+
+          <button
+            type="button"
             onClick={onRevalidate}
             disabled={isBusy || document.status === 'PROCESSING'}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50"
           >
             <ShieldCheck className="h-4 w-4 text-teal-700" />
             Re-validate
@@ -77,7 +96,7 @@ export function DocumentHeader({
             type="button"
             onClick={onReprocess}
             disabled={isBusy || document.status === 'PROCESSING'}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-slate-800 disabled:opacity-50"
           >
             <RefreshCw className={`h-4 w-4 ${isBusy ? 'animate-spin' : ''}`} />
             Reprocess Pipeline
