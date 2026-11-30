@@ -64,15 +64,19 @@ describe('Validation Rules', () => {
           invoiceNumber: null,
           supplierName: null,
           currency: null,
-          confidenceMap: { uncertainFields: ['customerName'] },
+          confidenceMap: { uncertainFields: ['customerName'], total: 0.45 },
         }),
       ],
     });
 
     const issues = requiredRule.evaluate(ctx);
     const codes = issues.map((i) => i.ruleCode);
+    const lowConfidenceFields = issues
+      .filter((i) => i.ruleCode === VALIDATION_RULE_CODES.LOW_CONFIDENCE_FIELD)
+      .map((i) => i.fieldName);
     expect(codes).toContain(VALIDATION_RULE_CODES.MISSING_REQUIRED_FIELD);
     expect(codes).toContain(VALIDATION_RULE_CODES.LOW_CONFIDENCE_FIELD);
+    expect(lowConfidenceFields).toEqual(expect.arrayContaining(['customerName', 'total']));
     expect(issues.some((i) => i.severity === ValidationSeverity.ERROR)).toBe(true);
   });
 
