@@ -68,6 +68,6 @@ Benchmark runner: [`evaluation/run_evaluation.mjs`](../evaluation/run_evaluation
 | Service | Runner | Coverage | Status |
 | --- | --- | --- | --- |
 | `doc-processor` | `pytest` | File validation, magic bytes, hybrid & chunked PDF, tilted PNG, multi-frame TIFF, CSV/XLSX shifted headers, batch processing | `6 passed` |
-| `backend` (unit) | `jest` | Health, Storage/Upload, DocProcessor client, BullMQ chunked worker, Gemini prompt/fallback, Grounding sanitizer, Validation rules, Manual correction audit, Cross-verification matcher, Hybrid RRF search, Global exception filter | `17 suites, 43 passed` |
+| `backend` (unit) | `jest` | Health, Storage/Upload, DocProcessor client, BullMQ chunked worker, Gemini prompt/fallback, Grounding sanitizer, Validation rules, Manual correction audit, Cross-verification matcher, Hybrid RRF search, Global exception filter | `17 suites, 42 passed` |
 | `backend` (API e2e) | `jest` + `supertest` | HTTP routing, `ValidationPipe`, `AllExceptionsFilter`, UUID pipes across `/health`, `/documents`, `/validation`, `/cross-verify`, `/search` | `1 suite, 5 passed` |
-| `frontend` | `vitest` + `tsc` + `next build` | Formatting utilities, `ApiError` & query builder, strict TypeScript & App Router SSR compilation | `2 files, 6 passed` |
+| `frontend` | `vitest` + `tsc` + `next build` | Formatting utilities, `ApiError` & query builder, CSV export, strict TypeScript & App Router SSR compilation | `3 files, 10 passed` |
