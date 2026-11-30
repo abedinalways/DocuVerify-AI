@@ -2,6 +2,11 @@
 
 import { extractErrorMessage } from '@/lib/api-client';
 import {
+  buildDocumentExportPayload,
+  canExportDocumentCsv,
+  triggerCsvDownload,
+} from '@/lib/csv-export';
+import {
   fetchDocumentById,
   fetchDocumentContent,
   reprocessDocument,
@@ -82,11 +87,23 @@ export function DocumentInspectorClient({
     }
   };
 
+  const canDownloadCsv = canExportDocumentCsv(doc, content?.sheets);
+
+  const handleDownloadCsv = () => {
+    const payload = buildDocumentExportPayload(doc, content?.sheets);
+    if (!payload) {
+      return;
+    }
+    triggerCsvDownload(payload.filename, payload.content);
+  };
+
   return (
     <div className="space-y-6">
       <DocumentHeader
         document={doc}
         isBusy={isBusy}
+        canDownloadCsv={canDownloadCsv}
+        onDownloadCsv={handleDownloadCsv}
         onRevalidate={() => void handleRevalidate()}
         onReprocess={() => void handleReprocess()}
       />
@@ -115,6 +132,7 @@ export function DocumentInspectorClient({
             documentId={doc.id}
             invoices={doc.extractedInvoices}
             onSaved={() => void reloadAll()}
+            onDownloadCsv={canDownloadCsv ? handleDownloadCsv : undefined}
           />
         </div>
       </div>
