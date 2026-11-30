@@ -48,7 +48,7 @@ describe('ManualCorrectionService', () => {
       tax: new Prisma.Decimal(15),
       total: new Prisma.Decimal(200),
       lineItems: [],
-      confidenceMap: { uncertainFields: ['total'] },
+      confidenceMap: { total: 0.35, uncertainFields: ['total'] },
       isManuallyCorrected: false,
       correctedBy: null,
       correctedAt: null,
@@ -101,7 +101,7 @@ describe('ManualCorrectionService', () => {
       where: { id: 'inv-1' },
       data: expect.objectContaining({
         isManuallyCorrected: true,
-        confidenceMap: { uncertainFields: [] },
+        confidenceMap: { total: 1, uncertainFields: [] },
       }),
     });
     expect(result.validation.status).toBe(DocumentStatus.COMPLETED);
